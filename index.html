@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2A3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Class Attendance</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F2A3D;--bg:#F1F5F8;--card:#fff;--line:#D9E2E9;--txt:#15232D;--mut:#5F7383;--P:#1E8E5A;--A:#D64545;--L:#D99A00}
+@media(prefers-color-scheme:dark){:root{--bg:#0B151D;--card:#14232E;--line:#26394A;--txt:#E8EFF4;--mut:#8FA4B4}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:Sora,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;padding-top:env(safe-area-inset-top)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--card);border:1.5px solid var(--line);font-weight:600;cursor:pointer}
+button.pri{background:var(--ink);color:#fff;border-color:var(--ink);width:100%;padding:15px}
+button.dng{color:var(--A);border-color:var(--A);width:100%;margin-top:8px}
+button:disabled{opacity:.6}
+#login{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:28px;background:var(--ink);color:#fff}
+#login h1{font-size:30px;margin:0 0 6px}#login p{margin:0 0 28px;opacity:.7}
+#login input{margin-bottom:12px;background:#fff;color:#15232D;border-color:#fff}
+#login button{background:#F2B705;color:#15232D;border:0;width:100%;padding:15px;margin-top:6px}
+#app{display:flex;flex-direction:column;height:100%}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:17px}header small{display:block;opacity:.7;font-weight:400}
+header button{background:transparent;color:#fff;border-color:#ffffff55;padding:8px 12px}
+#pend{background:#F2B705;color:#15232D;border-radius:0;width:100%;border:0}
+#main{flex:1;overflow-y:auto;padding:14px 14px 100px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mut);padding:14px 4px}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
+@media(prefers-color-scheme:dark){nav button.on{color:#F2B705;box-shadow:inset 0 3px 0 #F2B705}}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.cnt{display:flex;gap:8px;margin-bottom:10px}
+.cnt span{flex:1;text-align:center;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.cnt b{display:block;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.nm small{display:block;color:var(--mut)}
+.seg{display:flex;gap:6px}
+.seg button{width:46px;height:46px;padding:0;border-radius:50%;color:var(--mut)}
+.seg .P.on{background:var(--P);color:#fff;border-color:var(--P)}
+.seg .A.on{background:var(--A);color:#fff;border-color:var(--A)}
+.seg .L.on{background:var(--L);color:#fff;border-color:var(--L)}
+.sticky{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));padding:10px 14px;background:linear-gradient(transparent,var(--bg) 40%)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card span{float:right;font-weight:600}.card small{display:block;color:var(--mut);margin-top:2px}
+.ab{padding:6px 0;border-top:1px dashed var(--line);margin-top:6px}
+.empty,.hint{color:var(--mut);text-align:center;padding:20px}
+.hint{text-align:left;padding:0 0 10px}
+#md{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;border-radius:20px 20px 0 0;padding:18px;max-height:92%;overflow:auto}
+.sheet h3{margin:0 0 10px}.sheet label{display:block;margin:10px 0;font-size:13px;color:var(--mut)}
+.sheet label input,.sheet label select{margin-top:4px;color:var(--txt)}
+.sheet .chk{display:flex;align-items:center;gap:8px}.sheet .chk input{width:auto}
+.sheet button{margin-top:8px}
+#toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));background:#1E8E5A;color:#fff;padding:12px;border-radius:12px;text-align:center;transform:translateY(-140%);transition:transform .25s;z-index:9}
+#toast.bad{background:#D64545}#toast.show{transform:none}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>Class Attendance</h1><p>Log in with the ID given by your admin.</p>
+  <input id="uid" placeholder="User ID" autocapitalize="none" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="lb" onclick="login()">Log in</button>
+</section>
+<div id="app" hidden>
+  <header><div><b id="who"></b><small id="role"></small></div><button onclick="logout()">Log out</button></header>
+  <button id="pend" hidden onclick="retry()"></button>
+  <div id="main"></div>
+  <nav id="nav"></nav>
+</div>
+<div id="md" hidden></div>
+<div id="toast"></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbwVztF0U-b5YUMf9i0SiOWDxJ-7FP4nKV1nBKMzjaXHRAqryouufKCvu-Sardp__0oj/exec"; // <-- paste your Apps Script Web app URL
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S=null,ST=[],M={},U=[];
+try{S=JSON.parse(localStorage.getItem('sess')||'null')}catch(e){}
+
+async function api(a,d){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a:a,t:S&&S.t},d||{}))});
+  const j=await r.json();
+  if(!j.ok){if(/Session/.test(j.error))logout();throw new Error(j.error)}
+  return j;
+}
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='',2800)}
+function show(){$('#login').hidden=!!S;$('#app').hidden=!S}
+
+async function login(){
+  const b=$('#lb');b.disabled=true;b.textContent='Checking…';
+  try{const j=await api('login',{id:$('#uid').value,pw:$('#pw').value});S={t:j.token,me:j.me};localStorage.setItem('sess',JSON.stringify(S));$('#pw').value='';boot()}
+  catch(e){toast(e.message,1)}
+  b.disabled=false;b.textContent='Log in';
+}
+function logout(){S=null;localStorage.removeItem('sess');show()}
+
+async function boot(){
+  show();
+  const adm=S.me.role==='admin';
+  $('#who').textContent=S.me.name;$('#role').textContent=adm?'Admin':'Teacher';
+  const t=[['mark','Mark']].concat(adm?[['report','Report'],['users','Users'],['students','Students']]:[]);
+  $('#nav').innerHTML=t.map(x=>`<button data-v="${x[0]}" onclick="go('${x[0]}')">${x[1]}</button>`).join('');
+  try{ST=(await api('students')).students}catch(e){toast(e.message,1)}
+  go('mark');pend();
+}
+function go(v){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  ({mark:vMark,report:vReport,users:vUsers,students:vStudents})[v]();
+}
+
+/* ---------- Mark attendance ---------- */
+function vMark(){
+  const cl=[...new Set(ST.map(s=>s.c))];
+  $('#main').innerHTML=`<div class="bar"><input type="date" id="dt" value="${today()}" max="${today()}"><select id="cl">${cl.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
+  <div id="cnt" class="cnt"></div><div id="list"></div>
+  <div class="sticky"><button class="pri" id="sv" onclick="save()">Save attendance</button></div>`;
+  $('#dt').onchange=$('#cl').onchange=loadCls;loadCls();
+}
+async function loadCls(){
+  const c=$('#cl').value,d=$('#dt').value;
+  M={};ST.filter(s=>s.c===c).forEach(s=>M[s.r]='P');draw();
+  try{const j=await api('get',{date:d,cls:c});
+    if($('#cl').value===c&&$('#dt').value===d&&Object.keys(j.map).length){Object.assign(M,j.map);draw();toast('Showing saved attendance')}}catch(e){}
+}
+function draw(){
+  const c=$('#cl').value,l=ST.filter(s=>s.c===c);
+  $('#list').innerHTML=l.map(s=>`<div class="row"><div class="nm"><b>${esc(s.n)}</b><small>Roll ${esc(s.r)}</small></div><div class="seg">${['P','A','L'].map(k=>`<button class="${k} ${M[s.r]===k?'on':''}" onclick="mk('${esc(s.r)}','${k}')">${k}</button>`).join('')}</div></div>`).join('')||'<p class="empty">No students in this class yet. Ask the admin to add them.</p>';
+  const n=k=>l.filter(s=>M[s.r]===k).length;
+  $('#cnt').innerHTML=`<span><b style="color:var(--P)">${n('P')}</b>Present</span><span><b style="color:var(--A)">${n('A')}</b>Absent</span><span><b style="color:var(--L)">${n('L')}</b>Late</span>`;
+}
+function mk(r,k){M[r]=k;draw()}
+async function save(){
+  const c=$('#cl').value,date=$('#dt').value;
+  const rows=ST.filter(s=>s.c===c).map(s=>({r:s.r,n:s.n,s:M[s.r]}));
+  if(!rows.length)return;
+  const a=rows.filter(x=>x.s==='A').length;
+  if(!confirm(`Save ${c} for ${date}?\n${rows.length-a} present or late, ${a} absent`))return;
+  const job={date:date,cls:c,rows:rows},b=$('#sv');
+  b.disabled=true;b.textContent='Saving…';
+  try{await api('save',job);toast('Saved to Google Sheet ✓')}
+  catch(e){
+    if(/Future|Session/.test(e.message)){toast(e.message,1)}
+    else{const q=JSON.parse(localStorage.getItem('q')||'[]');q.push(job);localStorage.setItem('q',JSON.stringify(q));toast('No connection. Kept on this phone and will retry.',1)}
+  }
+  b.disabled=false;b.textContent='Save attendance';pend();
+}
+function pend(){const q=JSON.parse(localStorage.getItem('q')||'[]'),e=$('#pend');e.hidden=!q.length;e.textContent=q.length?q.length+' unsent. Tap to retry':''}
+async function retry(){
+  const q=JSON.parse(localStorage.getItem('q')||'[]'),left=[];
+  for(const j of q){try{await api('save',j)}catch(e){left.push(j)}}
+  localStorage.setItem('q',JSON.stringify(left));pend();
+  if(q.length&&!left.length)toast('All saved ✓');
+}
+addEventListener('online',()=>{if(S)retry()});
+
+/* ---------- Admin: report ---------- */
+function vReport(){
+  $('#main').innerHTML=`<div class="bar"><input type="date" id="rd" value="${today()}"><button class="pri" style="width:auto" onclick="rep()">Show</button></div><div id="rp"></div>`;rep();
+}
+async function rep(){
+  const rp=$('#rp');rp.innerHTML='<p class="empty">Loading…</p>';
+  try{
+    const j=await api('report',{date:$('#rd').value}),g={};
+    j.rows.forEach(r=>{(g[r[1]]=g[r[1]]||[]).push(r)});
+    const miss=[...new Set(ST.map(s=>s.c))].filter(c=>!g[c]);
+    rp.innerHTML=Object.keys(g).map(c=>{const l=g[c],n=k=>l.filter(r=>r[4]===k).length;
+      return `<div class="card"><b>${esc(c)}</b><span>P ${n('P')}  A ${n('A')}  L ${n('L')}</span><small>Marked by ${esc(l[0][5])}</small>${l.filter(r=>r[4]!=='P').map(r=>`<div class="ab">${esc(r[3])} (Roll ${esc(r[2])}): ${r[4]==='A'?'Absent':'Late'}</div>`).join('')}</div>`}).join('')
+      +(miss.length?`<div class="card"><b>Not marked yet</b><small>${miss.map(esc).join(', ')}</small></div>`:'')
+      ||'<p class="empty">Nothing saved for this date.</p>';
+  }catch(e){rp.innerHTML='';toast(e.message,1)}
+}
+
+/* ---------- Admin: users ---------- */
+async function vUsers(){
+  $('#main').innerHTML='<p class="empty">Loading…</p>';
+  try{U=(await api('users')).users;
+    $('#main').innerHTML=`<button class="pri" onclick="ue()">Add user</button>`+U.map((u,i)=>`<div class="card" onclick="ue(${i})"><b>${esc(u.name)}</b><span>${esc(u.role)}</span><small>ID: ${esc(u.id)}. ${u.active?'Active':'Disabled'}</small></div>`).join('');
+  }catch(e){toast(e.message,1)}
+}
+let EI=null;
+function ue(i){
+  EI=i==null?null:i;
+  const u=EI==null?{id:'',pw:'',name:'',role:'teacher',active:true}:U[EI];
+  $('#md').innerHTML=`<div class="sheet"><h3>${EI==null?'New user':'Edit user'}</h3>
+  <label>User ID<input id="f1" value="${esc(u.id)}" autocapitalize="none" ${EI==null?'':'readonly'}></label>
+  <label>Password<input id="f2" value="${esc(u.pw)}"></label>
+  <label>Name<input id="f3" value="${esc(u.name)}"></label>
+  <label>Role<select id="f4"><option value="teacher">Teacher</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></label>
+  <label class="chk"><input type="checkbox" id="f5" ${u.active?'checked':''}> Active</label>
+  <button class="pri" onclick="us()">Save user</button>${EI==null?'':'<button class="dng" onclick="ud()">Delete user</button>'}<button style="width:100%" onclick="mc()">Close</button></div>`;
+  $('#md').hidden=false;
+}
+function mc(){$('#md').hidden=true}
+async function us(){
+  try{await api('userSave',{id:$('#f1').value.trim(),pw:$('#f2').value,name:$('#f3').value.trim(),role:$('#f4').value,active:$('#f5').checked,isNew:EI==null});mc();toast('User saved ✓');vUsers()}
+  catch(e){toast(e.message,1)}
+}
+async function ud(){
+  if(!confirm('Delete this user?'))return;
+  try{await api('userDel',{id:U[EI].id});mc();toast('User deleted');vUsers()}catch(e){toast(e.message,1)}
+}
+
+/* ---------- Admin: students ---------- */
+function vStudents(){
+  $('#main').innerHTML=`<p class="hint">One student per line: Class, Roll, Name. Saving replaces the full list.</p>
+  <textarea id="ta" rows="14">${esc(ST.map(s=>[s.c,s.r,s.n].join(', ')).join('\n'))}</textarea><div style="height:10px"></div><button class="pri" onclick="ss()">Save students</button>`;
+}
+async function ss(){
+  const rows=$('#ta').value.split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(a=>a.length>=3&&a[0]).map(a=>({c:a[0],r:a[1],n:a.slice(2).join(', ')}));
+  const seen={};
+  for(const r of rows){const k=r.c+'|'+r.r;if(seen[k]){toast(`Duplicate roll ${r.r} in ${r.c}`,1);return}seen[k]=1}
+  try{await api('studentsSave',{rows:rows});ST=rows;toast(rows.length+' students saved ✓')}catch(e){toast(e.message,1)}
+}
+
+show();if(S)boot();
+</script>
+</body>
+</html>
